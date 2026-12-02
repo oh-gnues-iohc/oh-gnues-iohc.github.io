@@ -8,6 +8,7 @@ on:
     paths:
       - "assets/**"
       - "**.bib"
+      - "_sass/**"
       - "**.html"
       - "**.js"
       - "**.liquid"
@@ -35,6 +36,7 @@ on:
     paths:
       - "assets/**"
       - "**.bib"
+      - "_sass/**"
       - "**.html"
       - "**.js"
       - "**.liquid"
@@ -70,7 +72,7 @@ jobs:
       - name: Setup Ruby 💎
         uses: ruby/setup-ruby@v1
         with:
-          ruby-version: "3.3.5"
+          ruby-version: "3.3.14"
           bundler-cache: true
       - name: Setup Python 🐍
         uses: actions/setup-python@v5
