@@ -238,3 +238,11 @@ body footer.fixed-bottom a {
   body .publications ol.bibliography > li { padding: 13px 15px; }
   body .publications ol.bibliography > li .abbr { margin: 0 0 8px; }
 }
+
+/* Highlight the site owner in publication author lists. */
+body .publications ol.bibliography .author em {
+  font-weight: 700;
+  font-style: normal;
+  border-bottom: 0;
+  text-decoration: none;
+}
