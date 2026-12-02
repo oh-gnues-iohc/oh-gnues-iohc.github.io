@@ -13,6 +13,16 @@ nav_order: 2
 
 {% include bib_search.liquid %}
 
+<style>
+  .publications .bibliography .author em,
+  .publications #sung2026domino .periodical > strong {
+    font-weight: 700 !important;
+    font-style: normal;
+    border-bottom: 0;
+    text-decoration: none;
+  }
+</style>
+
 <div class="publications">
 
 {% bibliography %}
