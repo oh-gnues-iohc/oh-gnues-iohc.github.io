@@ -1,24 +1,240 @@
-/* =============================================================================
-   Sky-blue accent override for al-folio (v1.x)
-   Location in your repo:  _sass/_themes.scss
-   (create the _sass/ folder if it doesn't exist)
-
-   This only recolors the accent (links, buttons, highlights, nav).
-   Light/dark backgrounds and text stay at the theme defaults.
-   ============================================================================= */
-
-:root {
-  --global-theme-color: #0ea5e9; /* sky blue  - light mode accent */
-  --global-hover-color: #0284c7; /* deeper sky - hover state      */
+/* Seungho Choi · personal site
+   Light sky, clear navy typography, and a quiet lavender accent.
+   The existing al-folio navigation, typography controls, and dark-mode toggle stay intact. */
+html:root {
+  --global-bg-color: #f7fbff;
+  --global-text-color: #253650;
+  --global-text-color-light: #50637d;
+  --global-theme-color: #165c9b;
+  --global-hover-color: #384c9f;
+  --global-divider-color: #d3e5f4;
+  --global-card-bg-color: #fff;
+  --sky-surface: #fff;
+  --sky-line: #d7e9f7;
+  --sky-ink: #152a49;
+  --sky-secondary: #49627e;
+  --sky-nav: rgba(249, 253, 255, 0.92);
+  --sky-hero: radial-gradient(ellipse at 92% 8%, #d9e8ff 0%, transparent 51%),
+    radial-gradient(ellipse at 10% 0%, #d8f2ff 0%, transparent 68%),
+    linear-gradient(140deg, #f6fcff, #fff 69%, #f4f1ff);
+  --sky-wash: radial-gradient(ellipse at 5% 0%, rgba(181, 224, 250, 0.41), transparent 47rem),
+    radial-gradient(ellipse at 98% 6%, rgba(208, 218, 254, 0.31), transparent 37rem);
+  --sky-badge: #edf6ff;
+  --sky-shadow: 0 15px 38px rgba(57, 105, 148, 0.09);
 }
 
 html[data-theme="dark"] {
-  --global-theme-color: #38bdf8; /* brighter sky - dark mode accent */
-  --global-hover-color: #7dd3fc; /* light sky    - hover state      */
+  --global-bg-color: #111b2f;
+  --global-text-color: #e3edf8;
+  --global-text-color-light: #a9bbd0;
+  --global-theme-color: #9ad8ff;
+  --global-hover-color: #c7c4ff;
+  --global-divider-color: #2b415d;
+  --global-card-bg-color: #192940;
+  --sky-surface: #192940;
+  --sky-line: #324b67;
+  --sky-ink: #f0f6ff;
+  --sky-secondary: #bdcde0;
+  --sky-nav: rgba(17, 27, 47, 0.94);
+  --sky-hero: radial-gradient(ellipse at 94% 13%, #2a3c67 0%, transparent 60%),
+    radial-gradient(ellipse at 0% 1%, #20415b 0%, transparent 66%),
+    linear-gradient(140deg, #192f49, #192940 74%, #252e51);
+  --sky-wash: radial-gradient(ellipse at 0 0, #193550, transparent 46rem);
+  --sky-badge: #253a55;
+  --sky-shadow: 0 15px 38px rgba(0, 0, 0, 0.18);
 }
 
-/* If you want an even softer / lighter "하늘색", try:
-     light accent  #38bdf8   hover #0ea5e9
-   For more contrast on white (better link legibility), try:
-     light accent  #0284c7   hover #0369a1
-*/
+html body {
+  color: var(--global-text-color);
+  background: var(--sky-wash), var(--global-bg-color);
+}
+
+body #navbar.navbar {
+  z-index: 1030;
+  inset-inline: 0;
+  width: 100%;
+  border-bottom: 1px solid var(--sky-line);
+  background: var(--sky-nav);
+  backdrop-filter: saturate(150%) blur(14px);
+  opacity: 1;
+}
+
+body #navbar .nav-link {
+  font-weight: 550;
+}
+
+body #navbar .nav-item.active .nav-link {
+  color: var(--global-theme-color);
+}
+
+body .container[role="main"] {
+  max-width: 1030px;
+  padding-right: clamp(18px, 4vw, 38px);
+  padding-left: clamp(18px, 4vw, 38px);
+}
+
+body .post > .post-header {
+  position: relative;
+  isolation: isolate;
+  padding: clamp(24px, 4vw, 53px) clamp(22px, 5vw, 60px);
+  margin-bottom: clamp(25px, 4vw, 39px);
+  overflow: hidden;
+  background: var(--sky-hero);
+  border: 1px solid var(--sky-line);
+  border-radius: 28px;
+  box-shadow: var(--sky-shadow);
+}
+
+body .post > .post-header::after {
+  position: absolute;
+  z-index: -1;
+  top: -106px;
+  right: -72px;
+  width: 335px;
+  height: 335px;
+  border: 1px solid var(--sky-line);
+  border-radius: 50%;
+  box-shadow: 0 0 0 29px rgba(145, 194, 242, 0.09), 0 0 0 61px rgba(145, 194, 242, 0.06);
+  pointer-events: none;
+  content: "";
+}
+
+body .post-header .post-title {
+  color: var(--sky-ink);
+  font-size: clamp(2.65rem, 6.8vw, 4.55rem);
+  font-weight: 660;
+  line-height: 1.05;
+  letter-spacing: -0.063em;
+  margin: 0;
+}
+
+body .post-header .post-title .font-weight-bold {
+  font-weight: 780;
+}
+
+body .post-header .desc {
+  max-width: 42rem;
+  margin: 16px 0 0;
+  color: var(--sky-secondary);
+  font-size: clamp(0.98rem, 2vw, 1.15rem);
+  line-height: 1.55;
+}
+
+body .post article > .clearfix {
+  font-size: 1.055rem;
+  line-height: 1.82;
+}
+
+body .profile {
+  max-width: 224px;
+  padding: 10px;
+  background: var(--sky-surface);
+  border: 1px solid var(--sky-line);
+  border-radius: 20px;
+  box-shadow: var(--sky-shadow);
+}
+body .profile img {
+  width: 100%;
+  border-radius: 13px !important;
+}
+body .profile .more-info {
+  margin: 10px 4px 4px;
+  color: var(--sky-secondary);
+  font-family: inherit;
+  font-size: 0.76rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+body .profile .more-info p {
+  margin: 0 0 3px;
+}
+
+body .post article > h2 {
+  clear: both;
+  margin: 36px 0 16px;
+  color: var(--sky-ink);
+  font-size: clamp(1.48rem, 3vw, 1.92rem);
+  font-weight: 720;
+  letter-spacing: -0.038em;
+}
+body .post article > h2::before {
+  display: inline-block;
+  width: 0.26rem;
+  height: 0.85em;
+  margin-right: 0.55rem;
+  vertical-align: -0.01em;
+  background: linear-gradient(#77b9ea, #b5a8f2);
+  border-radius: 1rem;
+  content: "";
+}
+
+body .publications ol.bibliography > li {
+  margin: 0 0 13px;
+  padding: 20px 22px;
+  background: var(--sky-surface);
+  border: 1px solid var(--sky-line);
+  border-radius: 17px;
+  box-shadow: 0 6px 19px rgba(55, 105, 148, 0.055);
+}
+body .publications ol.bibliography > li > .row > .col-sm-8 {
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 100%;
+}
+body .publications ol.bibliography > li .title {
+  color: var(--sky-ink);
+  font-weight: 700;
+  line-height: 1.4;
+}
+body .publications ol.bibliography > li .abbr .badge {
+  width: auto !important;
+  min-width: 4.2rem;
+  padding: 0.44rem 0.62rem;
+  color: var(--global-theme-color) !important;
+  background-color: var(--sky-badge);
+  border: 1px solid var(--sky-line);
+}
+body .publications ol.bibliography > li .links a.btn {
+  padding: 0.32rem 0.68rem;
+  margin-top: 0.4rem;
+  color: var(--global-theme-color);
+  background: var(--sky-badge);
+  border: 1px solid var(--sky-line);
+  border-radius: 1rem;
+}
+body .publications ol.bibliography > li .links a.btn:hover {
+  color: var(--global-hover-color);
+  text-decoration: underline;
+}
+
+body a:focus-visible, body button:focus-visible {
+  outline: 2px solid var(--global-theme-color);
+  outline-offset: 3px;
+}
+
+body footer.fixed-bottom {
+  color: var(--sky-secondary);
+  background: var(--sky-nav);
+  border-top: 1px solid var(--sky-line);
+}
+body footer.fixed-bottom a {
+  color: var(--global-theme-color);
+}
+
+@media (max-width: 575.98px) {
+  body .post > .post-header { border-radius: 20px; }
+  body .profile.float-right {
+    float: none !important;
+    width: 100%;
+    max-width: none;
+    margin: 0 0 19px;
+    display: grid;
+    grid-template-columns: clamp(80px, 25vw, 108px) 1fr;
+    align-items: center;
+    gap: 8px;
+  }
+  body .profile figure { margin: 0; }
+  body .profile .more-info { margin: 0 1px 0 3px; }
+  body .publications ol.bibliography > li { padding: 13px 15px; }
+  body .publications ol.bibliography > li .abbr { margin: 0 0 8px; }
+}
