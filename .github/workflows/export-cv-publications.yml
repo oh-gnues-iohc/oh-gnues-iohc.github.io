@@ -1,0 +1,205 @@
+name: Export CV publications
+on:
+  push:
+    branches: [main]
+    paths:
+      - "_bibliography/papers.bib"
+      - ".github/workflows/export-cv-publications.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install bibtexparser==1.4.4 pyparsing==3.3.3
+      - name: Generate publications fragment
+        run: |
+          cat > /tmp/cv-publications.py <<'PYGEN'
+          #!/usr/bin/env python3
+          """Generate only the LaTeX CV publication list from al-folio's public BibTeX."""
+          import argparse
+          import re
+          from collections import Counter, defaultdict
+          from html.parser import HTMLParser
+          from pathlib import Path
+          from urllib.parse import urlsplit
+          
+          import bibtexparser
+          from bibtexparser.bparser import BibTexParser
+          from bibtexparser.customization import convert_to_unicode
+          
+          OWNER = 'Seungho Choi'
+          TEX = {
+              '\\': r'\textbackslash{}', '{': r'\{', '}': r'\}', '%': r'\%', '#': r'\#',
+              '$': r'\$', '&': r'\&', '_': r'\_', '^': r'\textasciicircum{}', '~': r'\textasciitilde{}',
+          }
+          
+          
+          class PlainText(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.parts = []
+          
+              def handle_data(self, data):
+                  self.parts.append(data)
+          
+          
+          def clean(value):
+              return ' '.join(value.split())
+          
+          
+          def escape(value):
+              return ''.join(TEX.get(c, c) for c in value)
+          
+          
+          def url(value):
+              value = value.strip()
+              if value:
+                  parsed = urlsplit(value)
+                  if parsed.scheme not in ('https', 'http') or not parsed.netloc or re.search(r'[{}\\\s]', value):
+                      raise ValueError('Invalid HTTP(S) URL: ' + value)
+              return value
+          
+          
+          def link(target, label):
+              if not target:
+                  return label
+              # hyperref handles URL underscores; TeX-significant %, # need escaping.
+              target = target.replace('%', r'\%').replace('#', r'\#')
+              return rf'\href{{{target}}}{{{label}}}'
+          
+          
+          def author(value):
+              first_and_last = [s.strip() for s in value.split(',')]
+              if len(first_and_last) == 2:
+                  last, first = first_and_last
+                  return clean(first + ' ' + last)
+              if len(first_and_last) == 3:
+                  last, suffix, first = first_and_last
+                  return clean(first + ' ' + last) + ', ' + suffix
+              return clean(value)
+          
+          
+          def placement(row):
+              override = row.get('cv_group', '').strip().lower()
+              if override:
+                  if override not in ('journal', 'conference', 'preprint'):
+                      raise ValueError(f'{row["ID"]}: invalid cv_group {override}')
+                  return override
+              if row['ENTRYTYPE'] in ('inproceedings', 'conference', 'proceedings'):
+                  return 'conference'
+              journal = row.get('journal', '').strip()
+              if journal and 'arxiv' not in journal.casefold():
+                  return 'journal'
+              if 'arxiv' in ' '.join((journal, row.get('abbr', ''), row.get('archiveprefix', ''))).casefold() or row.get('arxiv'):
+                  return 'preprint'
+              raise ValueError(f'{row["ID"]}: unrecognized venue. Set cv_group explicitly.')
+          
+          
+          def render_line(row, section):
+              title = clean(row['title'])
+              names = [author(x) for x in re.split(r'\s+and\s+', row['author'], flags=re.I)]
+              formatted = [r'\underline{\textbf{' + escape(x) + '}}' if x.casefold() == OWNER.casefold() else escape(x) for x in names]
+              named = ', '.join(formatted[:-1]) + ' and ' + formatted[-1] if len(formatted) > 1 else formatted[0]
+              abbr = re.sub(r"\s*['’]\d{2}$", '', row.get('abbr', '').strip())
+              if section == 'preprint':
+                  venue = 'arXiv' if row.get('arxiv') or 'arxiv' in abbr.lower() else 'Preprint'
+              else:
+                  venue = abbr or row.get('booktitle') or row.get('journal')
+              if not venue:
+                  raise ValueError(f'{row["ID"]}: venue missing')
+              arxiv = row.get('arxiv') or (row.get('eprint') if row.get('archiveprefix', '').lower() == 'arxiv' else '')
+              if arxiv and not re.fullmatch(r'\d{4}\.\d{4,5}(v\d+)?|[a-z.-]+/\d{7}(v\d+)?', arxiv, flags=re.I):
+                  raise ValueError(f'{row["ID"]}: invalid arXiv ID')
+              paper = ('https://arxiv.org/abs/' + arxiv) if arxiv else url(row.get('url', '')) or url(row.get('html', ''))
+              website = url(row.get('website', '')) or url(row.get('html', ''))
+              plain = PlainText()
+              plain.feed(row.get('additional_info', ''))
+              detail = clean(''.join(plain.parts)).lstrip('. ')
+              if section == 'preprint' and detail.casefold().rstrip('.').startswith('arxiv '):
+                  detail = ''
+              tail = ' ' + escape(detail) if detail else ''
+              if paper:
+                  tail += ' ' + link(paper, r'\faFile')
+              if website:
+                  tail += r' \tab ' + link(website, r'\faHome')
+              return (r'    \resumeItem{' + named + ', ``' + link(website or paper, escape(title))
+                      + "'," + r' \textbf{\CVPublicationVenue{' + row['ID'] + '}{' + escape(venue) + '}} ' + escape(row['year'])
+                      + '.' + tail + '}')
+          
+          
+          def generate(source):
+              # Jekyll templates add YAML front matter before BibTeX.
+              source = re.sub(r'\A\ufeff?---[ \t]*\r?\n.*?^---[ \t]*\r?\n', '', source, count=1, flags=re.M | re.S)
+              p = BibTexParser(common_strings=True)
+              p.ignore_nonstandard_types = False
+              p.customization = convert_to_unicode
+              bibliography = bibtexparser.loads(source, parser=p)
+              declared = [
+                  key for kind, key in re.findall(r"(?mi)^\s*@([A-Za-z]+)\s*[({]\s*([^,\s{}()]+)\s*,", source)
+                  if kind.lower() not in ('comment', 'string', 'preamble')
+              ]
+              actual = [row['ID'] for row in bibliography.entries]
+              if Counter(declared) != Counter(actual):
+                  raise ValueError('Malformed BibTeX entry or entry must start on a new line')
+              groups = defaultdict(list)
+              ids = set()
+              for row in bibliography.entries:
+                  ident = row['ID']
+                  if not re.fullmatch(r'[a-zA-Z0-9:._-]+', ident):
+                      raise ValueError(f'{ident}: invalid CV key')
+                  if ident in ids:
+                      raise ValueError(f'Duplicate BibTeX key: {ident}')
+                  ids.add(ident)
+                  include = row.get('cv_include', 'true').strip().lower()
+                  if include not in ('true', 'false'):
+                      raise ValueError(f'{ident}: cv_include must be true or false')
+                  if include == 'false':
+                      continue
+                  if not row.get('title') or not row.get('author') or not re.fullmatch(r'\d{4}', row.get('year', '')):
+                      raise ValueError(f'{ident}: title, author, and four-digit year required')
+                  group = placement(row)
+                  groups[group].append((int(row['year']), render_line(row, group)))
+              order = (('journal', 'International Journals'), ('conference', 'International Conferences'), ('preprint', 'Preprints'))
+              if not groups:
+                  raise ValueError('No usable BibTeX entries')
+              lines = ['% Generated from public papers.bib. Edits will be overwritten.', r'\providecommand{\CVPublicationVenue}[2]{#2}', r'\vspace{-5pt}', r'\resumeSubHeadingListStart']
+              for group, label in order:
+                  if group not in groups:
+                      continue
+                  if len(lines) > 4:
+                      lines.append(r'  \vspace{-13pt}')
+                  lines.append(r'  \resumeProjectHeading{\normalsize \textbf{' + label + '}}{}')
+                  lines.append(r'  \resumeItemListStart')
+                  lines.extend(line for _, line in sorted(groups[group], key=lambda x: -x[0]))
+                  lines.append(r'  \resumeItemListEnd')
+              lines.append(r'\resumeSubHeadingListEnd')
+              return '\n'.join(lines) + '\n'
+          
+          
+          def main():
+              ap = argparse.ArgumentParser()
+              ap.add_argument('bib', type=Path)
+              ap.add_argument('output', type=Path)
+              a = ap.parse_args()
+              a.output.write_text(generate(a.bib.read_text(encoding='utf-8')), encoding='utf-8')
+          
+          
+          if __name__ == '__main__':
+              main()
+          PYGEN
+          python /tmp/cv-publications.py _bibliography/papers.bib publications.generated.tex
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cv-publications
+          path: publications.generated.tex
+          if-no-files-found: error
+          retention-days: 14
