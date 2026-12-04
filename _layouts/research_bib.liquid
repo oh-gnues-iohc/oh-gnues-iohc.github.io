@@ -5,23 +5,40 @@
 {%- assign venue_link = '' -%}
 {%- assign short = '' -%}
 {%- assign program_link = '' -%}
+{%- assign collaborator = '' -%}
+{%- assign collaboration_url = '' -%}
+{%- assign distinction = '' -%}
+{%- assign distinction_url = '' -%}
+{%- assign status = '' -%}
+{%- assign status_class = '' -%}
+{%- if entry.abbr == 'arXiv' -%}
+  {%- assign status = 'Preprint' -%}
+  {%- assign status_class = 'preprint' -%}
+{%- endif -%}
 {%- case entry.key -%}
   {%- when 'sung2026domino' -%}
+    {%- assign collaborator = 'NAVER AI Lab' -%}
+    {%- assign collaboration_url = 'https://ai.naver.com/' -%}
     {%- assign demo = 'domino-demo.mp4' -%}{%- assign cover = 'domino-poster.jpg' -%}
   {%- when 'choi2026otter' -%}
+    {%- assign collaborator = 'UCLA' -%}
+    {%- assign collaboration_url = 'https://www.ucla.edu/' -%}
     {%- assign demo = 'otter-demo.mp4' -%}{%- assign cover = 'otter-poster.jpg' -%}
   {%- when 'choi2026ditto' -%}
     {%- assign demo = 'ditto-demo.mp4' -%}{%- assign cover = 'ditto-poster.jpg' -%}
   {%- when 'choi2026framer' -%}
-    {%- assign cover = 'framer-poster.jpg' -%}
+    {%- assign status = 'Accepted' -%}{%- assign status_class = 'accepted' -%}
+    {%- assign demo = 'framer-demo.mp4' -%}{%- assign cover = 'framer-demo-poster.jpg' -%}
     {%- assign demo_link = 'https://youtu.be/MkVoTBUwJ0o' -%}
     {%- assign venue_link = 'https://openaccess.thecvf.com/content/CVPR2026/html/Choi_FRAMER_Frequency-Aligned_Self-Distillation_with_Adaptive_Modulation_Leveraging_Diffusion_Priors_for_CVPR_2026_paper.html' -%}
   {%- when 'choi2026hanjabridge' -%}
+    {%- assign status = 'Accepted' -%}{%- assign status_class = 'accepted' -%}
     {%- assign short = 'HanjaBridge' -%}
     {%- assign cover = 'hanjabridge-aaai26.jpg' -%}
     {%- assign program_link = 'https://aaai.org/wp-content/uploads/2026/01/Main-track-oral-talks.pdf#page=5' -%}
+    {%- assign distinction = 'Oral' -%}{%- assign distinction_url = program_link -%}
 {%- endcase -%}
-<link rel="stylesheet" href="{{ media }}research-cards.css">
+<link rel="stylesheet" href="{{ media }}research-cards.css?v=publication-badges">
 <article id="{{ entry.key | escape }}" class="research-card">
   {% if demo != '' %}
     <div class="research-media">
@@ -38,7 +55,17 @@
     <div class="research-media research-media--type" aria-hidden="true"><span>{{ short | default: entry.abbr | escape }}</span></div>
   {% endif %}
   <div class="research-meta">
-    <span class="research-tag">{{ entry.abbr | default: entry.year | escape }}{% if entry.abbr == 'arXiv' %} {{ entry.year }}{% endif %}{% if entry.key == 'choi2026hanjabridge' %} · Oral{% endif %}</span>
+    <div class="research-badges" role="group" aria-label="Publication details">
+      <span class="research-tag research-tag--venue">{{ entry.abbr | default: entry.year | escape }}{% if entry.abbr == 'arXiv' %} {{ entry.year }}{% endif %}</span>
+      {% if status != '' %}<span class="research-tag research-tag--{{ status_class }}">{{ status }}</span>{% endif %}
+      {% if distinction != '' %}<a class="research-tag research-tag--distinction" href="{{ distinction_url }}" aria-label="{{ distinction }} presentation, official program"><span aria-hidden="true">★</span>{{ distinction }}</a>{% endif %}
+      {% if collaborator != '' %}
+        <a class="research-tag research-tag--collaboration" href="{{ collaboration_url }}" aria-label="Collaboration with {{ collaborator | escape }}">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2 11 4-6 4 2-4 7zm20 0-4-6-4 2 4 7zM9 8l3-1 4 3-2 2-3-2-2 2 6 5 3-3M6 14l5 5 2-1 2-1"/></svg>
+          {{ collaborator | escape }}
+        </a>
+      {% endif %}
+    </div>
     <h3 class="research-title title">{{ entry.title }}</h3>
     <p class="research-authors author">
       {%- for author in entry.author_array -%}
@@ -56,7 +83,7 @@
       {% if entry.html %}<a href="{{ entry.html | escape }}">Paper</a>{% elsif venue_link != '' %}<a href="{{ venue_link }}">Paper</a>{% endif %}
       {% if entry.arxiv %}<a href="https://arxiv.org/abs/{{ entry.arxiv | escape }}">arXiv</a>{% endif %}
       {% if entry.website %}<a href="{{ entry.website | escape }}">Project</a>{% endif %}
-      {% if demo_link != '' %}<a href="{{ demo_link }}">Video</a>{% endif %}
+      {% if demo_link != '' %}<a href="{{ demo_link }}">CVPR talk</a>{% endif %}
       {% if entry.code %}<a href="{{ entry.code | escape }}">Code</a>{% endif %}
     </div>
   </div>
