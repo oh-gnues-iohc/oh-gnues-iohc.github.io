@@ -9,14 +9,10 @@
 {%- assign collaboration_url = '' -%}
 {%- assign distinction = '' -%}
 {%- assign distinction_url = '' -%}
-{%- assign status = '' -%}
-{%- assign status_class = '' -%}
-{%- if entry.abbr == 'arXiv' -%}
-  {%- assign status = 'Preprint' -%}
-  {%- assign status_class = 'preprint' -%}
-{%- endif -%}
+{%- assign equal_count = entry.equal_contribution | default: 0 | plus: 0 -%}
 {%- case entry.key -%}
   {%- when 'sung2026domino' -%}
+    {%- assign equal_count = 2 -%}
     {%- assign collaborator = 'NAVER AI Lab' -%}
     {%- assign collaboration_url = 'https://ai.naver.com/' -%}
     {%- assign demo = 'domino-demo.mp4' -%}{%- assign cover = 'domino-poster.jpg' -%}
@@ -27,12 +23,10 @@
   {%- when 'choi2026ditto' -%}
     {%- assign demo = 'ditto-demo.mp4' -%}{%- assign cover = 'ditto-poster.jpg' -%}
   {%- when 'choi2026framer' -%}
-    {%- assign status = 'Accepted' -%}{%- assign status_class = 'accepted' -%}
     {%- assign demo = 'framer-demo.mp4' -%}{%- assign cover = 'framer-demo-poster.jpg' -%}
     {%- assign demo_link = 'https://youtu.be/MkVoTBUwJ0o' -%}
     {%- assign venue_link = 'https://openaccess.thecvf.com/content/CVPR2026/html/Choi_FRAMER_Frequency-Aligned_Self-Distillation_with_Adaptive_Modulation_Leveraging_Diffusion_Priors_for_CVPR_2026_paper.html' -%}
   {%- when 'choi2026hanjabridge' -%}
-    {%- assign status = 'Accepted' -%}{%- assign status_class = 'accepted' -%}
     {%- assign short = 'HanjaBridge' -%}
     {%- assign cover = 'hanjabridge-aaai26.jpg' -%}
     {%- assign program_link = 'https://aaai.org/wp-content/uploads/2026/01/Main-track-oral-talks.pdf#page=5' -%}
@@ -57,7 +51,6 @@
   <div class="research-meta">
     <div class="research-badges" role="group" aria-label="Publication details">
       <span class="research-tag research-tag--venue">{{ entry.abbr | default: entry.year | escape }}{% if entry.abbr == 'arXiv' %} {{ entry.year }}{% endif %}</span>
-      {% if status != '' %}<span class="research-tag research-tag--{{ status_class }}">{{ status }}</span>{% endif %}
       {% if distinction != '' %}<a class="research-tag research-tag--distinction" href="{{ distinction_url }}" aria-label="{{ distinction }} presentation, official program"><span aria-hidden="true">★</span>{{ distinction }}</a>{% endif %}
       {% if collaborator != '' %}
         <a class="research-tag research-tag--collaboration" href="{{ collaboration_url }}" aria-label="Collaboration with {{ collaborator | escape }}">
@@ -75,10 +68,9 @@
         {%- else -%}
           {{ author.first | escape }} {{ author.last | escape }}
         {%- endif -%}
-        {%- if entry.key == 'sung2026domino' and forloop.index <= 2 -%}<sup>*</sup>{%- endif -%}
+        {%- if forloop.index <= equal_count -%}<sup>*</sup>{%- endif -%}
       {%- endfor -%}
     </p>
-    {% if entry.key == 'sung2026domino' %}<p class="research-credit"><strong>* Equal contribution: Jeahun Sung and Seungho Choi.</strong></p>{% endif %}
     <div class="research-links links">
       {% if entry.html %}<a href="{{ entry.html | escape }}">Paper</a>{% elsif venue_link != '' %}<a href="{{ venue_link }}">Paper</a>{% endif %}
       {% if entry.arxiv %}<a href="https://arxiv.org/abs/{{ entry.arxiv | escape }}">arXiv</a>{% endif %}
