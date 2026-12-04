@@ -1,0 +1,20 @@
+.publications .bibliography {list-style:none;padding-left:0}
+.publications .bibliography > li {margin:0 0 .9rem}
+.research-card{display:grid;grid-template-columns:minmax(0,1fr);gap:1rem;padding:1rem;border:1px solid var(--global-divider-color,#d9e8f2);border-radius:16px;background:var(--global-card-bg-color,var(--global-bg-color,#fff));box-shadow:0 3px 18px rgba(30,96,137,.06)}
+.research-media{aspect-ratio:16/10;border-radius:11px;background:rgba(66,159,218,.09);position:relative;overflow:hidden}
+.research-media > :is(img,video,a){display:block;width:100%;height:100%;object-fit:contain}
+.research-media a img{display:block;width:100%;height:100%;object-fit:contain}
+.research-media--type{display:grid;place-content:center;justify-items:center;color:var(--global-theme-color,#176287);font-weight:700}
+.research-media--type span{font-size:1.35rem;letter-spacing:.04em}
+.research-meta{display:flex;min-width:0;flex-direction:column;align-items:flex-start;justify-content:center;gap:.36rem}
+.research-tag,.research-links a{display:inline-flex;border-radius:999px;padding:.22rem .65rem;font-size:.74rem;font-weight:600}
+.research-tag{background:rgba(66,159,218,.15);color:var(--global-text-color,#18354c);letter-spacing:.03em}
+.research-title{color:var(--global-text-color,#18354c);font-size:1.05rem;font-weight:700;line-height:1.38;margin:0}
+.research-authors{font-size:.88rem;line-height:1.45;margin:0;color:var(--global-text-color,#18354c)}
+.research-authors strong,.research-credit strong{font-weight:700!important}
+.research-authors sup{margin-left:.1em}
+.research-credit{font-size:.78rem;margin:0;color:var(--global-text-color,#18354c)}
+.research-links{display:flex;flex-wrap:wrap;gap:.32rem;margin-top:.18rem}
+.research-links a{color:var(--global-theme-color,#176287);border:1px solid var(--global-divider-color,#d9e8f2);text-decoration:none}
+.research-links a:hover,.research-links a:focus-visible{background:rgba(66,159,218,.13);text-decoration:underline}
+@media(min-width:620px){.research-card{grid-template-columns:minmax(165px,30%) minmax(0,1fr);gap:1.2rem}}
