@@ -4,6 +4,7 @@
 {%- assign demo_link = '' -%}
 {%- assign venue_link = '' -%}
 {%- assign short = '' -%}
+{%- assign program_link = '' -%}
 {%- case entry.key -%}
   {%- when 'sung2026domino' -%}
     {%- assign demo = 'domino-demo.mp4' -%}{%- assign cover = 'domino-poster.jpg' -%}
@@ -17,6 +18,8 @@
     {%- assign venue_link = 'https://openaccess.thecvf.com/content/CVPR2026/html/Choi_FRAMER_Frequency-Aligned_Self-Distillation_with_Adaptive_Modulation_Leveraging_Diffusion_Priors_for_CVPR_2026_paper.html' -%}
   {%- when 'choi2026hanjabridge' -%}
     {%- assign short = 'HanjaBridge' -%}
+    {%- assign cover = 'hanjabridge-aaai26.jpg' -%}
+    {%- assign program_link = 'https://aaai.org/wp-content/uploads/2026/01/Main-track-oral-talks.pdf#page=5' -%}
 {%- endcase -%}
 <link rel="stylesheet" href="{{ media }}research-cards.css">
 <article id="{{ entry.key | escape }}" class="research-card">
@@ -27,6 +30,8 @@
         <a href="{{ media }}{{ demo }}">Open demo video</a>
       </video>
     </div>
+  {% elsif program_link != '' %}
+    <div class="research-media"><a href="{{ program_link }}" aria-label="HanjaBridge in the AAAI-26 main track oral program"><img src="{{ media }}{{ cover }}" alt="HanjaBridge in the AAAI-26 main track oral program" loading="lazy"></a></div>
   {% elsif cover != '' %}
     <div class="research-media"><a href="{{ demo_link }}" aria-label="Watch the FRAMER presentation"><img src="{{ media }}{{ cover }}" alt="FRAMER super-resolution comparison" loading="lazy"></a></div>
   {% else %}
