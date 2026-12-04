@@ -1,0 +1,58 @@
+{%- assign media = '/assets/img/publication_preview/' | relative_url -%}
+{%- assign demo = '' -%}
+{%- assign cover = '' -%}
+{%- assign demo_link = '' -%}
+{%- assign venue_link = '' -%}
+{%- assign short = '' -%}
+{%- case entry.key -%}
+  {%- when 'sung2026domino' -%}
+    {%- assign demo = 'domino-demo.mp4' -%}{%- assign cover = 'domino-poster.jpg' -%}
+  {%- when 'choi2026otter' -%}
+    {%- assign demo = 'otter-demo.mp4' -%}{%- assign cover = 'otter-poster.jpg' -%}
+  {%- when 'choi2026ditto' -%}
+    {%- assign demo = 'ditto-demo.mp4' -%}{%- assign cover = 'ditto-poster.jpg' -%}
+  {%- when 'choi2026framer' -%}
+    {%- assign cover = 'framer-poster.jpg' -%}
+    {%- assign demo_link = 'https://youtu.be/MkVoTBUwJ0o' -%}
+    {%- assign venue_link = 'https://openaccess.thecvf.com/content/CVPR2026/html/Choi_FRAMER_Frequency-Aligned_Self-Distillation_with_Adaptive_Modulation_Leveraging_Diffusion_Priors_for_CVPR_2026_paper.html' -%}
+  {%- when 'choi2026hanjabridge' -%}
+    {%- assign short = 'HanjaBridge' -%}
+{%- endcase -%}
+<link rel="stylesheet" href="{{ media }}research-cards.css">
+<article id="{{ entry.key | escape }}" class="research-card">
+  {% if demo != '' %}
+    <div class="research-media">
+      <video controls playsinline preload="none" poster="{{ media }}{{ cover }}" aria-label="Demo: {{ entry.title | escape }}">
+        <source src="{{ media }}{{ demo }}" type="video/mp4">
+        <a href="{{ media }}{{ demo }}">Open demo video</a>
+      </video>
+    </div>
+  {% elsif cover != '' %}
+    <div class="research-media"><a href="{{ demo_link }}" aria-label="Watch the FRAMER presentation"><img src="{{ media }}{{ cover }}" alt="FRAMER super-resolution comparison" loading="lazy"></a></div>
+  {% else %}
+    <div class="research-media research-media--type" aria-hidden="true"><span>{{ short | default: entry.abbr | escape }}</span></div>
+  {% endif %}
+  <div class="research-meta">
+    <span class="research-tag">{{ entry.abbr | default: entry.year | escape }}{% if entry.abbr == 'arXiv' %} {{ entry.year }}{% endif %}{% if entry.key == 'choi2026hanjabridge' %} · Oral{% endif %}</span>
+    <h3 class="research-title title">{{ entry.title }}</h3>
+    <p class="research-authors author">
+      {%- for author in entry.author_array -%}
+        {%- unless forloop.first %}, {% endunless -%}
+        {%- if site.scholar.first_name contains author.first and site.scholar.last_name contains author.last -%}
+          <strong>{{ author.first | escape }} {{ author.last | escape }}</strong>
+        {%- else -%}
+          {{ author.first | escape }} {{ author.last | escape }}
+        {%- endif -%}
+        {%- if entry.key == 'sung2026domino' and forloop.index <= 2 -%}<sup>*</sup>{%- endif -%}
+      {%- endfor -%}
+    </p>
+    {% if entry.key == 'sung2026domino' %}<p class="research-credit"><strong>* Equal contribution: Jeahun Sung and Seungho Choi.</strong></p>{% endif %}
+    <div class="research-links links">
+      {% if entry.html %}<a href="{{ entry.html | escape }}">Paper</a>{% elsif venue_link != '' %}<a href="{{ venue_link }}">Paper</a>{% endif %}
+      {% if entry.arxiv %}<a href="https://arxiv.org/abs/{{ entry.arxiv | escape }}">arXiv</a>{% endif %}
+      {% if entry.website %}<a href="{{ entry.website | escape }}">Project</a>{% endif %}
+      {% if demo_link != '' %}<a href="{{ demo_link }}">Video</a>{% endif %}
+      {% if entry.code %}<a href="{{ entry.code | escape }}">Code</a>{% endif %}
+    </div>
+  </div>
+</article>
