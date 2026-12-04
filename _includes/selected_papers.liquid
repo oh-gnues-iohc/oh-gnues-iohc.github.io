@@ -1,0 +1,34 @@
+<style>
+  .pub-section + .pub-section { margin-top: 1.5rem; }
+  .pub-section > .pub-section-bar {
+    margin: 0 0 .75rem;
+    padding: .42rem .8rem;
+    font-size: .97rem;
+    font-weight: 700;
+    line-height: 1.4;
+    border-radius: 8px;
+    border-inline-start: 3px solid;
+  }
+  .pub-section--accepted > .pub-section-bar { color: #154b68; background: #e5f3fc; border-color: #65a9d2; }
+  .pub-section--preprints > .pub-section-bar { color: #3d4f65; background: #edf2f8; border-color: #839cb8; }
+  .publications .pub-equal-note { color: var(--global-text-color); font-size: .82rem; margin: .3rem 0 0; }
+</style>
+<div class="publications">
+  <section class="pub-section pub-section--accepted" aria-labelledby="accepted-publications">
+    <h2 class="pub-section-bar" id="accepted-publications">Accepted Publications</h2>
+    {% if include.all %}
+      {% bibliography --group_by none --query @entry[abbr!=arXiv] %}
+    {% else %}
+      {% bibliography --group_by none --query @entry[selected=true,abbr!=arXiv] %}
+    {% endif %}
+  </section>
+  <section class="pub-section pub-section--preprints" aria-labelledby="preprints">
+    <h2 class="pub-section-bar" id="preprints">Preprints</h2>
+    {% if include.all %}
+      {% bibliography --group_by none --query @entry[abbr=arXiv] %}
+    {% else %}
+      {% bibliography --group_by none --query @entry[selected=true,abbr=arXiv] %}
+    {% endif %}
+  </section>
+  <p class="pub-equal-note"><strong>*</strong> Equal contribution.</p>
+</div>
