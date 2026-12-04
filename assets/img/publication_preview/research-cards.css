@@ -18,3 +18,13 @@
 .research-links a{color:var(--global-theme-color,#176287);border:1px solid var(--global-divider-color,#d9e8f2);text-decoration:none}
 .research-links a:hover,.research-links a:focus-visible{background:rgba(66,159,218,.13);text-decoration:underline}
 @media(min-width:620px){.research-card{grid-template-columns:minmax(165px,30%) minmax(0,1fr);gap:1.2rem}}
+
+.research-badges{display:flex;flex-wrap:wrap;align-items:center;gap:.32rem;margin-bottom:.12rem}
+.research-badges .research-tag{align-items:center;gap:.28rem;padding:.18rem .54rem;line-height:1.3;letter-spacing:.012em;text-decoration:none;border:1px solid transparent;white-space:nowrap}
+.research-badges .research-tag--venue{background:#e3f2fc;color:#164b6e}
+.research-badges .research-tag--accepted{background:#e2f4e9;color:#15543e}
+.research-badges .research-tag--preprint{background:#f0f2f5;color:#43546a}
+.research-badges .research-tag--distinction{background:#fff0cc;color:#6d4300}
+.research-badges .research-tag--collaboration{background:#eee9ff;color:#4c367e}
+.research-badges .research-tag svg{height:1em;width:1em;flex:none}
+.research-badges a:hover,.research-badges a:focus-visible{border-color:currentColor;text-decoration:underline}
